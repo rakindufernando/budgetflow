@@ -16,12 +16,7 @@ function setup() {
 function book_(){
   const p=PropertiesService.getScriptProperties(),owner=p.getProperty('BUDGETFLOW_OWNER'),active=Session.getActiveUser().getEmail(),effective=Session.getEffectiveUser().getEmail();
   if(!owner||!active||active!==owner||effective!==owner)throw new Error('Only the Google account that configured BudgetFlow may access this workspace.');
-  const ss=SpreadsheetApp.getActiveSpreadsheet();
-  if(!ss||ss.getId()!==p.getProperty('BUDGETFLOW_SHEET')) {
-    // Bound-script web apps do not have an active spreadsheet context.
-    return SpreadsheetApp.openById(p.getProperty('BUDGETFLOW_SHEET'));
-  }
-  return ss;
+  return SpreadsheetApp.openById(p.getProperty('BUDGETFLOW_SHEET'));
 }
 function doGet(){book_();return HtmlService.createHtmlOutput(APP_HTML).setTitle('BudgetFlow AI V2 Final').addMetaTag('viewport','width=device-width, initial-scale=1');}
 function tab_(ss,k){
