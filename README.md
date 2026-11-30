@@ -1,4 +1,4 @@
-# BudgetFlow AI V2 Final
+# BudgetFlow AI V2.1
 
 Private personal finance workspace. HTML5, CSS animations, JavaScript and Google Apps Script with Google Sheets persistence. Includes dashboard, transactions, budgets, goals, bills, reports, local statistical assistant and preferences. No paid AI API or separate server is needed.
 
@@ -17,6 +17,22 @@ Do not deploy with public or anonymous access. No API keys, OAuth client IDs, Go
 ## Storage and synchronization
 
 The five existing worksheets are transactions, budgets, goals, bills and settings. Do not change their headers. The application reads existing records on entry, reloads after writes, and polls every 30 seconds while active, with a refresh on focus/visibility return. It avoids automatic refresh while editing or entering text. Backend mutations use script locks, validation and stale-record detection; direct concurrent edits in Sheets are not covered by the script lock. No sample data, temporary write mode, or financial records are included in the public repository. The app uses the spreadsheet ID stored in private Apps Script properties, not in the repository. GitHub Pages hosts a launcher; the private application and backend run on Google Apps Script.
+
+
+## V2.1 Bank statement import
+
+After updating the deployed Code.gs, the app automatically appends transaction metadata columns (account, direction, sourceKey, pairedId) and two account-name columns to settings, only when the original headers match and destination columns are empty. Existing records are not overwritten. Make a private backup of your spreadsheet before updating.
+
+1. In Settings, edit preferences and name Bank account 1 and Bank account 2. Assign existing manually entered transactions to the correct accounts where known.
+2. Open Transactions > Import statement (or Bank statements in the sidebar). Select the correct bank account, date order and amount layout. Upload a LKR PDF, then Scan PDF.
+3. For scanned image PDFs, enable English OCR before scanning. For unsupported layouts, inspect extracted text or paste text, and add missing rows manually. PDF.js and Tesseract.js run in the browser; their free libraries and OCR language assets load over the internet. The application does not upload PDFs to an OCR API or store PDF files.
+4. Check each date, description, amount, classification, direction, and category against the original statement. Select verified rows and save. Amounts without a reliable direction require manual classification.
+5. Import each bank separately. For transfers, choose Internal transfer; if a matching previously stored record appears, select it to explicitly reclassify both sides. Suggestions compare different accounts, opposite directions, equal amounts and dates within two days. Do not select a match based on amount alone. If the second side is not yet present, save as an unpaired transfer. Later importing the other account allows linking the pair. Transfer amounts are excluded from combined income and expense totals but included in account activity reports; transfer fees remain expenses.
+6. Exact repeated account/date/direction/amount/description combinations are skipped. If two legitimate transactions have identical details, enter the additional verified one manually. Possible same-amount duplicates, including older records without account labels, require review. Linked transfers must be unlinked before editing their amount, classification, date, account or direction or deleting. Unlinking leaves both sides classified as transfers until edited.
+
+Limits: up to 20 MB and 40 PDF pages per scan; up to 500 selected rows per save. Date-led lines with decimal amounts are supported; bank-specific layouts, wrapped rows, empty debit/credit columns, OCR mistakes and unsigned amounts may require manual correction. Only LKR statements should be imported. No bank credentials or paid AI service required. Do not treat the inferred net account activity as a bank balance.
+
+Synthetic parser and mocked backend tests passed for signed debit/credit, separate numeric debit-credit columns, running balance changes, date variants, duplicate suppression, matching transfers, unlinking and bank fees. Live PDF/OCR, real bank layouts and Apps Script writes still need testing after redeployment.
 
 ## Local assistant
 
